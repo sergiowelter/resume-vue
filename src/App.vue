@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, type CSSProperties } from 'vue'
+import SobreView from './views/SobreView.vue'
 
 const sections = [
   {
@@ -55,6 +56,7 @@ const sections = [
 const isMenuOpen = ref(true)
 const activeSection = ref<(typeof sections)[number]['id']>('inicio')
 const activeContent = ref<(typeof sections)[number]>(sections[0])
+const isAboutPage = window.location.pathname.replace(/\/+$/, '') === '/sobre'
 
 function itemPosition(index: number): CSSProperties {
   const angle = (index / sections.length) * Math.PI * 2 - Math.PI / 2
@@ -74,12 +76,14 @@ function selectSection(section: (typeof sections)[number]) {
 </script>
 
 <template>
-  <main class="page-shell">
+  <SobreView v-if="isAboutPage" />
+  <main v-else class="page-shell">
     <header class="topbar">
-      <a class="wordmark" href="#inicio" aria-label="Voltar ao início">
+      <a class="wordmark" href="/" aria-label="Voltar ao início">
         <span class="wordmark-mark">S</span>
         <span>portfolio<span class="wordmark-period">.</span></span>
       </a>
+      <a class="topbar-link" href="/sobre">Sobre <span aria-hidden="true">↗</span></a>
       <div class="availability">
         <span class="availability-dot"></span>
         Disponível para oportunidades
@@ -88,10 +92,10 @@ function selectSection(section: (typeof sections)[number]) {
 
     <section id="inicio" class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span>01</span> PORTFÓLIO • DESENVOLVIMENTO FRONT-END</p>
+        <p class="eyebrow"><span>01</span> PORTFÓLIO • DESENVOLVIMENTO FULL STACK</p>
         <h1 id="hero-title">
-          Olá, eu sou<br />
-          <span class="name-highlight">Sergio</span><span class="name-period">.</span>
+          Sergio Welter<br />
+          <span class="name-highlight">Desenvolvedor Full Stack</span>
         </h1>
         <p class="hero-description">
           Crio experiências digitais que aproximam boas ideias das pessoas.
@@ -110,32 +114,41 @@ function selectSection(section: (typeof sections)[number]) {
       </div>
 
       <div class="navigation-stage">
-        <div class="stage-caption">
-          <span class="caption-line"></span>
-          <span>NAVEGUE PELO UNIVERSO</span>
-        </div>
-
         <nav class="circular-menu" :class="{ 'is-open': isMenuOpen }" aria-label="Navegação do portfólio">
           <div class="orbit orbit-outer" aria-hidden="true"></div>
           <div class="orbit orbit-inner" aria-hidden="true"></div>
           <div class="orbit-glow" aria-hidden="true"></div>
 
-          <button
-            v-for="(section, index) in sections"
-            :key="section.id"
-            class="orbit-item"
-            :class="{ 'is-active': activeSection === section.id }"
-            :style="itemPosition(index)"
-            :aria-label="section.label"
-            :aria-current="activeSection === section.id ? 'page' : undefined"
-            :tabindex="isMenuOpen ? 0 : -1"
-            @click="selectSection(section)"
-          >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path :d="section.icon" />
-            </svg>
-            <span class="orbit-tooltip">{{ section.label }}</span>
-          </button>
+          <template v-for="(section, index) in sections" :key="section.id">
+            <a
+              v-if="section.id === 'sobre'"
+              class="orbit-item"
+              :style="itemPosition(index)"
+              href="/sobre"
+              :aria-label="section.label"
+              :tabindex="isMenuOpen ? 0 : -1"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path :d="section.icon" />
+              </svg>
+              <span class="orbit-tooltip">{{ section.label }}</span>
+            </a>
+            <button
+              v-else
+              class="orbit-item"
+              :class="{ 'is-active': activeSection === section.id }"
+              :style="itemPosition(index)"
+              :aria-label="section.label"
+              :aria-current="activeSection === section.id ? 'page' : undefined"
+              :tabindex="isMenuOpen ? 0 : -1"
+              @click="selectSection(section)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path :d="section.icon" />
+              </svg>
+              <span class="orbit-tooltip">{{ section.label }}</span>
+            </button>
+          </template>
 
           <button
             class="menu-toggle"
